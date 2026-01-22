@@ -19,6 +19,17 @@ npm run dev
 
 4. Open: `http://online-exam-portal.test` (or run `php artisan serve`)
 
+## Test Credentials
+
+### Lecturer Account
+- Email: `lecturer@example.com`
+- Password: `password`
+
+### Student Account
+- Email: `student@example.com`
+- Password: `password`
+- Class: `Class A`
+
 ## Features
 
 ### Core Features
