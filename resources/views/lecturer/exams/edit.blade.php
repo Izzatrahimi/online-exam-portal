@@ -46,6 +46,14 @@
                         </div>
 
                         <div class="mb-3">
+                            <label for="max_attempts" class="form-label">Maximum Attempts</label>
+                            <input id="max_attempts" type="number" name="max_attempts" value="{{ old('max_attempts', $exam->max_attempts) }}" min="1" required class="form-control @error('max_attempts') is-invalid @enderror">
+                            @error('max_attempts')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
                             <label class="form-label">Assign to Classes</label>
                             <div class="row">
                                 @php

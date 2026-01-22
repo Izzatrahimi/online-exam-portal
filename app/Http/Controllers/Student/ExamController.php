@@ -36,6 +36,17 @@ class ExamController extends Controller
             abort(403, 'This exam has ended.');
         }
 
+        // Check if student has exceeded max attempts
+        $submittedAttempts = ExamAttempt::where('exam_id', $exam->id)
+            ->where('student_id', $user->id)
+            ->where('status', 'submitted')
+            ->count();
+
+        if ($submittedAttempts >= $exam->max_attempts) {
+            return redirect()->route('student.dashboard')
+                ->with('error', "You have reached the maximum number of attempts ({$exam->max_attempts}) for this exam.");
+        }
+
         $attempt = ExamAttempt::where('exam_id', $exam->id)
             ->where('student_id', $user->id)
             ->where('status', '!=', 'submitted')
@@ -120,14 +131,17 @@ class ExamController extends Controller
                 $isCorrect = false;
                 $marksObtained = 0;
 
-                if ($question->question_type === 'multiple_choice') {
-                    if ($answerText === $question->correct_answer) {
+                // Check if answer matches correct answer (case-insensitive for text answers)
+                if ($answerText !== null && $question->correct_answer !== null) {
+                    $answerMatch = $question->question_type === 'multiple_choice' 
+                        ? $answerText === $question->correct_answer
+                        : strtolower(trim($answerText)) === strtolower(trim($question->correct_answer));
+                    
+                    if ($answerMatch) {
                         $isCorrect = true;
                         $marksObtained = $question->marks;
                         $score += $question->marks;
                     }
-                } else {
-                    $marksObtained = 0;
                 }
 
                 ExamAnswer::updateOrCreate(
@@ -155,7 +169,7 @@ class ExamController extends Controller
 
             DB::commit();
 
-            return redirect()->route('student.exams.result', $exam)
+            return redirect()->route('student.exams.result', ['exam' => $exam, 'attempt_id' => $attempt->id])
                 ->with('success', 'Exam submitted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -163,14 +177,25 @@ class ExamController extends Controller
         }
     }
 
-    public function result(Exam $exam)
+    public function result(Exam $exam, Request $request)
     {
         $user = auth()->user();
 
-        $attempt = ExamAttempt::where('exam_id', $exam->id)
-            ->where('student_id', $user->id)
-            ->where('status', 'submitted')
-            ->firstOrFail();
+        // If attempt_id is provided (from recent submission), show that specific attempt
+        // Otherwise, show the best attempt (from dashboard)
+        if ($request->has('attempt_id')) {
+            $attempt = ExamAttempt::where('id', $request->attempt_id)
+                ->where('exam_id', $exam->id)
+                ->where('student_id', $user->id)
+                ->where('status', 'submitted')
+                ->firstOrFail();
+        } else {
+            $attempt = ExamAttempt::where('exam_id', $exam->id)
+                ->where('student_id', $user->id)
+                ->where('status', 'submitted')
+                ->orderBy('score', 'desc')
+                ->firstOrFail();
+        }
 
         $exam->load(['questions' => function ($query) {
             $query->orderBy('order');

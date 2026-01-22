@@ -43,7 +43,7 @@
                         <tbody>
                             @forelse($completedExams as $exam)
                                 @php
-                                    $attempt = auth()->user()->examAttempts()->where('exam_id', $exam->id)->where('status', 'submitted')->first();
+                                    $attempt = auth()->user()->examAttempts()->where('exam_id', $exam->id)->where('status', 'submitted')->orderBy('score', 'desc')->first();
                                 @endphp
                                 <tr>
                                     <td>{{ $exam->title }}</td>

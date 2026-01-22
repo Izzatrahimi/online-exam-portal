@@ -16,6 +16,7 @@ class Exam extends BaseModel
         'time_limit',
         'total_marks',
         'is_active',
+        'max_attempts',
     ];
 
     /**

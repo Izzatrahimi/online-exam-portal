@@ -35,6 +35,7 @@ class ExamController extends Controller
             'description' => ['nullable', 'string'],
             'subject_id' => ['required', 'exists:subjects,id'],
             'time_limit' => ['required', 'integer', 'min:1'],
+            'max_attempts' => ['required', 'integer', 'min:1'],
             'questions' => ['required', 'array', 'min:1'],
             'questions.*.question_text' => ['required', 'string'],
             'questions.*.question_type' => ['required', 'in:multiple_choice,open_text'],
@@ -55,6 +56,7 @@ class ExamController extends Controller
             'lecturer_id' => auth()->id(),
             'time_limit' => $validated['time_limit'],
             'total_marks' => $totalMarks,
+            'max_attempts' => $validated['max_attempts'],
         ]);
 
         foreach ($validated['questions'] as $index => $questionData) {
@@ -120,6 +122,7 @@ class ExamController extends Controller
             'description' => ['nullable', 'string'],
             'subject_id' => ['required', 'exists:subjects,id'],
             'time_limit' => ['required', 'integer', 'min:1'],
+            'max_attempts' => ['required', 'integer', 'min:1'],
             'is_active' => ['boolean'],
             'classes' => ['nullable', 'array'],
             'classes.*' => ['exists:classes,id'],
